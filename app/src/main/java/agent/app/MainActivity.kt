@@ -94,7 +94,8 @@ class MainActivity : AppCompatActivity() {
         layout.addView(btnLaunch)
         setContentView(layout)
     }
-}class AgentAccessibilityService : AccessibilityService() {
+}
+class AgentAccessibilityService : AccessibilityService() {
     companion object {
         var instance: AgentAccessibilityService? = null
     }
@@ -161,7 +162,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val dragTitle = TextView(this).apply {
-            text = "☰ AI AGENT (перетащи)"
+            text = "AI AGENT (перетащи)"
             textSize = 12f
             setTextColor(0xFF00FF88.toInt())
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -171,12 +172,12 @@ class MainActivity : AppCompatActivity() {
         val bodyBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         val btnMin = Button(this).apply {
-            text = "—"
+            text = "-"
             textSize = 11f
             setOnClickListener {
                 minimized = !minimized
                 bodyBox.visibility = if (minimized) View.GONE else View.VISIBLE
-                text = if (minimized) "+" else "—"
+                text = if (minimized) "+" else "-"
             }
         }
 
@@ -198,7 +199,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val edit = EditText(this).apply {
-            hint = "Задача (напр: Включи Bluetooth / Открой настройки)"
+            hint = "Задача (напр: Включи Bluetooth)"
             setHintTextColor(0xFF778899.toInt())
             setTextColor(Color.WHITE)
             textSize = 13f
@@ -215,7 +216,7 @@ class MainActivity : AppCompatActivity() {
 
         val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val btnRun = Button(this).apply {
-            text = "▶ Пуск"
+            text = "Пуск"
             textSize = 12f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener {
@@ -232,7 +233,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnStop = Button(this).apply {
-            text = "⏹ Стоп"
+            text = "Стоп"
             textSize = 12f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener {
@@ -242,7 +243,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnClose = Button(this).apply {
-            text = "✕"
+            text = "X"
             textSize = 12f
             setOnClickListener {
                 isRunning = false
@@ -263,9 +264,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(bodyBox)
         wm.addView(container, params)
         panelView = container
-    }
-
-    private fun collectScreenNodes(): String {
+    }private fun collectScreenNodes(): String {
         val root = rootInActiveWindow ?: return "[]"
         val arr = JSONArray()
         fun traverse(node: AccessibilityNodeInfo?) {
@@ -301,7 +300,7 @@ class MainActivity : AppCompatActivity() {
                     WindowManager.LayoutParams.TYPE_PHONE
                 }
                 val marker = TextView(this).apply {
-                    text = "◎ $label"
+                    text = "[+] $label"
                     textSize = 11f
                     setTextColor(0xFF00FF88.toInt())
                     setBackgroundColor(0xAA000000.toInt())
@@ -348,19 +347,18 @@ class MainActivity : AppCompatActivity() {
                 val key = "sk_qwKV6FlQMuxpw187l4w9dZsXyCjCezyA"
                 val sysPrompt = "Ты автономный Android UI-агент. Экран: ${dm.widthPixels}x${dm.heightPixels}. " +
                     "Цель пользователя: '$goal'. Прошлые шаги: ${stepHistory.takeLast(4)}. " +
-                    "Элементы экрана (t=текст, d=описание, x,y=центр): $screenJson. " +
+                    "Элементы экрана: $screenJson. " +
                     "Верни ТОЛЬКО валидный JSON без markdown: " +
-                    "{\"action\":\"tap\"|\"swipe\"|\"back\"|\"done\",\"x\":число,\"y\":число,\"x2\":число,\"y2\":число,\"reason\":\"кратко по-русски\"}."
+                    "{\"action\":\"tap\"|\"swipe\"|\"back\"|\"done\",\"x\":0,\"y\":0,\"x2\":0,\"y2\":0,\"reason\":\"кратко\"}."
 
-                val body = JSONObject().apply {
-                                        put("model", "openai-fast")
-                    put("reasoning_effort", "none")
-                    put("max_tokens", 160)
-                    put("messages", JSONArray().apply {
-                        put(JSONObject().apply { put("role", "system"); put("content", sysPrompt) })
-                        put(JSONObject().apply { put("role", "user"); put("content", "Выполни следующий шаг.") })
-                    })
-                }
+                val body = JSONObject()
+                body.put("model", "openai-fast")
+                body.put("reasoning_effort", "none")
+                body.put("max_tokens", 160)
+                val msgs = JSONArray()
+                val m1 = JSONObject(); m1.put("role", "system"); m1.put("content", sysPrompt); msgs.put(m1)
+                val m2 = JSONObject(); m2.put("role", "user"); m2.put("content", "Следующий шаг."); msgs.put(m2)
+                body.put("messages", msgs)
 
                 val conn = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
