@@ -264,7 +264,8 @@ class AgentAccessibilityService : AccessibilityService() {
         container.addView(bodyBox)
         wm.addView(container, params)
         panelView = container
-    }private fun collectScreenNodes(): String {
+    }
+    private fun collectScreenNodes(): String {
         val root = rootInActiveWindow ?: return "[]"
         val arr = JSONArray()
         fun traverse(node: AccessibilityNodeInfo?) {
@@ -345,11 +346,11 @@ class AgentAccessibilityService : AccessibilityService() {
             try {
                 val apiUrl = String(Base64.decode("aHR0cHM6Ly9nZW4ucG9sbGluYXRpb25zLmFpL3YxL2NoYXQvY29tcGxldGlvbnM=", Base64.DEFAULT))
                 val key = "sk_qwKV6FlQMuxpw187l4w9dZsXyCjCezyA"
-                val sysPrompt = "Ты автономный Android UI-агент. Экран: ${dm.widthPixels}x${dm.heightPixels}. " +
-                    "Цель пользователя: '$goal'. Прошлые шаги: ${stepHistory.takeLast(4)}. " +
-                    "Элементы экрана: $screenJson. " +
-                    "Верни ТОЛЬКО валидный JSON без markdown: " +
-                    "{\"action\":\"tap\"|\"swipe\"|\"back\"|\"done\",\"x\":0,\"y\":0,\"x2\":0,\"y2\":0,\"reason\":\"кратко\"}."
+                val sysPrompt = "Ты автономный Android UI-агент. Экран: " + dm.widthPixels + "x" + dm.heightPixels + ". " +
+                    "Цель: " + goal + ". Прошлые шаги: " + stepHistory.takeLast(4) + ". " +
+                    "Элементы экрана: " + screenJson + ". " +
+                    "Верни ТОЛЬКО валидный JSON с двойными кавычками без markdown с полями: " +
+                    "action (tap, swipe, back или done), x, y, x2, y2, reason (кратко по-русски)."
 
                 val body = JSONObject()
                 body.put("model", "openai-fast")
@@ -377,10 +378,10 @@ class AgentAccessibilityService : AccessibilityService() {
                 val cmd = JSONObject(content)
                 val action = cmd.optString("action", "done")
                 val reason = cmd.optString("reason", action)
-                stepHistory.add("$action: $reason")
+                stepHistory.add(action + ": " + reason)
 
                 handler.post {
-                    statusText?.text = "AI: $reason"
+                    statusText?.text = "AI: " + reason
                     when (action) {
                         "tap" -> {
                             val x = cmd.optInt("x", 500)
@@ -399,7 +400,7 @@ class AgentAccessibilityService : AccessibilityService() {
                         "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
                         "done" -> {
                             isRunning = false
-                            statusText?.text = "Готово: $reason"
+                            statusText?.text = "Готово: " + reason
                         }
                     }
                     if (isRunning) handler.postDelayed({ runAgentStep() }, 2400)
