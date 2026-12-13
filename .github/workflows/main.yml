@@ -10,18 +10,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix structure
+      - name: Fix structure and generate valid XMLs
         run: |
           mkdir -p app/src/main/java/agent/app app/src/main/res/drawable app/src/main/res/xml app/src/main/res/values
           find . -name "AndroidManifest.xml" -exec cp {} app/src/main/AndroidManifest.xml \;
           find . -name "MainActivity.kt" -exec cp {} app/src/main/java/agent/app/MainActivity.kt \;
-          find . -name "ic_launcher.xml" -exec cp {} app/src/main/res/drawable/ic_launcher.xml \;
-          find . -name "accessibility_config.xml" -exec cp {} app/src/main/res/xml/accessibility_config.xml \;
-          printf '<resources><string name="acc_desc">Auto Agent AI</string></resources>\n' > app/src/main/res/values/strings.xml
-          sed -i 's|android:description="Auto Agent AI"|android:description="@string/acc_desc"|g' app/src/main/res/xml/accessibility_config.xml
           REAL_URL=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
           sed -i "s|http://android.com|$REAL_URL|g" app/src/main/AndroidManifest.xml
-          sed -i "s|http://android.com|$REAL_URL|g" app/src/main/res/xml/accessibility_config.xml
+          printf '<resources><string name="acc_desc">Auto Agent AI</string></resources>\n' > app/src/main/res/values/strings.xml
+          cat <<EOF > app/src/main/res/xml/accessibility_config.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="$REAL_URL"
+              android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagReportViewIds"
+              android:canRetrieveWindowContent="true"
+              android:canPerformGestures="true"
+              android:notificationTimeout="100"
+              android:description="@string/acc_desc" />
+          EOF
+          cat <<EOF > app/src/main/res/drawable/ic_launcher.xml
+          <vector xmlns:android="$REAL_URL"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#080B12" android:pathData="M0,0h108v108h-108z"/>
+              <path android:strokeColor="#00FF88" android:strokeWidth="3"
+                  android:pathData="M54,18 L86,36 L86,72 L54,90 L22,72 L22,36 Z"/>
+              <path android:fillColor="#00F0FF" android:pathData="M54,36 A18,18 0 1,0 54,72 A18,18 0 1,0 54,36 Z"/>
+              <path android:fillColor="#080B12" android:pathData="M54,44 A10,10 0 1,0 54,64 A10,10 0 1,0 54,44 Z"/>
+              <path android:fillColor="#00FF88" android:pathData="M54,49 A5,5 0 1,0 54,59 A5,5 0 1,0 54,49 Z"/>
+          </vector>
+          EOF
           printf "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m\n" > gradle.properties
       - uses: actions/setup-java@v4
         with:
