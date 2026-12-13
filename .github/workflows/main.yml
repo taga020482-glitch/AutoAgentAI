@@ -21,6 +21,7 @@ jobs:
           sed -i 's|android:description="Auto Agent AI"|android:description="@string/acc_desc"|g' app/src/main/res/xml/accessibility_config.xml
           REAL_URL=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
           sed -i "s|http://android.com|$REAL_URL|g" app/src/main/AndroidManifest.xml
+          sed -i "s|http://android.com|$REAL_URL|g" app/src/main/res/xml/accessibility_config.xml
           printf "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m\n" > gradle.properties
       - uses: actions/setup-java@v4
         with:
