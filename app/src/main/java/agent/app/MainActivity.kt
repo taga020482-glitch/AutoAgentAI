@@ -94,8 +94,7 @@ class MainActivity : AppCompatActivity() {
         layout.addView(btnLaunch)
         setContentView(layout)
     }
-}
-class AgentAccessibilityService : AccessibilityService() {
+}class AgentAccessibilityService : AccessibilityService() {
     companion object {
         var instance: AgentAccessibilityService? = null
     }
@@ -264,7 +263,9 @@ class AgentAccessibilityService : AccessibilityService() {
         container.addView(bodyBox)
         wm.addView(container, params)
         panelView = container
-    } private fun collectScreenNodes(): String {
+    }
+
+    private fun collectScreenNodes(): String {
         val root = rootInActiveWindow ?: return "[]"
         val arr = JSONArray()
         fun traverse(node: AccessibilityNodeInfo?) {
@@ -352,7 +353,7 @@ class AgentAccessibilityService : AccessibilityService() {
                     "{\"action\":\"tap\"|\"swipe\"|\"back\"|\"done\",\"x\":число,\"y\":число,\"x2\":число,\"y2\":число,\"reason\":\"кратко по-русски\"}."
 
                 val body = JSONObject().apply {
-                    put("model", "openai-fast")
+                                        put("model", "openai-fast")
                     put("reasoning_effort", "none")
                     put("max_tokens", 160)
                     put("messages", JSONArray().apply {
