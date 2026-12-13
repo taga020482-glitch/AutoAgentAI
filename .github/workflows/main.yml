@@ -12,11 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fix structure
         run: |
-          mkdir -p app/src/main/java/agent/app app/src/main/res/drawable app/src/main/res/xml
+          mkdir -p app/src/main/java/agent/app app/src/main/res/drawable app/src/main/res/xml app/src/main/res/values
           find . -name "AndroidManifest.xml" -exec cp {} app/src/main/AndroidManifest.xml \;
           find . -name "MainActivity.kt" -exec cp {} app/src/main/java/agent/app/MainActivity.kt \;
           find . -name "ic_launcher.xml" -exec cp {} app/src/main/res/drawable/ic_launcher.xml \;
           find . -name "accessibility_config.xml" -exec cp {} app/src/main/res/xml/accessibility_config.xml \;
+          printf '<resources><string name="acc_desc">Auto Agent AI</string></resources>\n' > app/src/main/res/values/strings.xml
+          sed -i 's|android:description="Auto Agent AI"|android:description="@string/acc_desc"|g' app/src/main/res/xml/accessibility_config.xml
           REAL_URL=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
           sed -i "s|http://android.com|$REAL_URL|g" app/src/main/AndroidManifest.xml
           printf "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m\n" > gradle.properties
