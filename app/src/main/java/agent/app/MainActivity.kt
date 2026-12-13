@@ -94,8 +94,7 @@ class MainActivity : AppCompatActivity() {
         layout.addView(btnLaunch)
         setContentView(layout)
     }
-}
-class AgentAccessibilityService : AccessibilityService() {
+}class AgentAccessibilityService : AccessibilityService() {
     companion object {
         var instance: AgentAccessibilityService? = null
     }
@@ -199,7 +198,7 @@ class AgentAccessibilityService : AccessibilityService() {
         }
 
         val edit = EditText(this).apply {
-            hint = "Задача (напр: Включи Bluetooth)"
+            hint = "Задача (напр: Включи Bluetooth / Открой настройки)"
             setHintTextColor(0xFF778899.toInt())
             setTextColor(Color.WHITE)
             textSize = 13f
@@ -264,8 +263,7 @@ class AgentAccessibilityService : AccessibilityService() {
         container.addView(bodyBox)
         wm.addView(container, params)
         panelView = container
-    }
-    private fun collectScreenNodes(): String {
+    }private fun collectScreenNodes(): String {
         val root = rootInActiveWindow ?: return "[]"
         val arr = JSONArray()
         fun traverse(node: AccessibilityNodeInfo?) {
